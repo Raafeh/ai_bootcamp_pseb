@@ -51,8 +51,14 @@ def aov_by_segment(orders: pd.DataFrame, items: pd.DataFrame, customers: pd.Data
 def return_rate_by_category(orders: pd.DataFrame, items: pd.DataFrame, products: pd.DataFrame) -> pd.Series:
     """% of order LINES in each category whose order was Returned (out of all lines, any status),
     rounded to 1, highest first."""
-    # TODO: write your code here
-    raise NotImplementedError
+    lines = _lines(orders,items)
+    lines=lines.merge(products,on="product_id")
+    returned = lines[lines["status"]=="Returned"]
+    return_size=returned.groupby("category").size()
+    total = lines.groupby("category").size()
+    rate = (return_size/total)*100
+    return rate.sort_values(ascending=False).round(1)
+
 
 
 def repeat_customer_share(orders: pd.DataFrame) -> float:
