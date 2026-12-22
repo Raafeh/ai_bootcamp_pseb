@@ -63,10 +63,11 @@ def return_rate_by_category(orders: pd.DataFrame, items: pd.DataFrame, products:
 
 def repeat_customer_share(orders: pd.DataFrame) -> float:
     """Among customers with at least one delivered order, the % with two or more, rounded to 1."""
-    # TODO: write your code here
-    raise NotImplementedError
-
-
+    delivered = orders[orders["status"]=="Delivered"]
+    counts= delivered.groupby("customer_id").size()
+    repeat = counts >=2
+    percentage = (repeat.sum()/len(counts))*100
+    return round(percentage,1)
 def top_city_per_category(orders, items, products, customers) -> pd.DataFrame:
     """For each category, the city with the highest delivered revenue.
 
