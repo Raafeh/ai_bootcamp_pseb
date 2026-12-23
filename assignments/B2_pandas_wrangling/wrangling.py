@@ -74,10 +74,16 @@ def top_city_per_category(orders, items, products, customers) -> pd.DataFrame:
     Columns: category, city, revenue. One row per category, sorted by category A-Z, fresh index.
     Hint: groupby both, then sort and drop_duplicates("category"), or idxmax.
     """
-    # TODO: write your code here
-    raise NotImplementedError
-
-
+    lines = _lines(orders,items)
+    lines = lines.merge(products,on="product_id")
+    lines = lines.merge(customers,on="customer_id")
+    delivered = lines[lines["status"]=="Delivered"]
+    delivered=delivered.groupby(["category","city"])["revenue"].sum()
+    delivered=delivered.reset_index()
+    delivered=delivered.sort_values("revenue",ascending=False)
+    delivered=delivered.drop_duplicates('category')
+    delivered=delivered.sort_values("category").reset_index(drop=True)
+    return delivered
 def first_order_month_counts(orders: pd.DataFrame) -> pd.Series:
     """How many customers placed their FIRST order (any status) in each month ("2025-01"...), in month order."""
     # TODO: write your code here
