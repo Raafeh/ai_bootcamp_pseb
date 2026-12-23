@@ -86,9 +86,10 @@ def top_city_per_category(orders, items, products, customers) -> pd.DataFrame:
     return delivered
 def first_order_month_counts(orders: pd.DataFrame) -> pd.Series:
     """How many customers placed their FIRST order (any status) in each month ("2025-01"...), in month order."""
-    # TODO: write your code here
-    raise NotImplementedError
-
+    first_order=orders.groupby("customer_id")["order_date"].min()
+    month = first_order.dt.strftime("%Y-%m")
+    counts = month.value_counts()
+    return counts.sort_index()
 
 def sale_uplift(orders: pd.DataFrame, items: pd.DataFrame) -> float:
     """Average daily delivered revenue during the 11.11 sale (9-13 November 2025, inclusive) divided by
